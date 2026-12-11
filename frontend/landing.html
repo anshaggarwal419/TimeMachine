@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeMachine | API Debugging Platform</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080d19;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+            border-bottom: 1px solid #243044;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px 75px;
+            background: radial-gradient(
+                ellipse at top,
+                #16294b,
+                transparent 70%
+            );
+        }
+
+        .tag {
+            display: inline-block;
+            color: #60a5fa;
+            border: 1px solid #334a70;
+            border-radius: 30px;
+            padding: 7px 18px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: clamp(42px, 7vw, 76px);
+            margin: 22px 0;
+            line-height: 1.15;
+            letter-spacing: -2px;
+        }
+
+        h1 span {
+            color: #60a5fa;
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: auto;
+            font-size: 18px;
+            color: #94a3b8;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            border: 1px solid #475569;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            background: #334e80;
+        }
+
+        .note {
+            margin-top: 18px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 1050px;
+            margin: auto;
+            padding: 30px 20px;
+            gap: 16px;
+        }
+
+        .stat {
+            background: #101a2c;
+            border: 1px solid #263449;
+            padding: 25px 10px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat h2 {
+            color: #60a5fa;
+            font-size: 35px;
+        }
+
+        .stat p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        section {
+            max-width: 1150px;
+            margin: auto;
+            padding: 65px 25px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: #101a2c;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 28px;
+            transition: 0.2s;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            border-color: #60a5fa;
+        }
+
+        .number {
+            color: #60a5fa;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .feature h3 {
+            margin: 12px 0;
+            font-size: 19px;
+        }
+
+        .feature p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .architecture {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 35px 15px;
+            background: #101a2c;
+            border: 1px solid #263449;
+            border-radius: 12px;
+        }
+
+        .node {
+            border: 1px solid #3b82f6;
+            background: #16243d;
+            padding: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .arrow {
+            color: #60a5fa;
+            font-size: 22px;
+        }
+
+        .database {
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 20px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .tech-stack span {
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 10px 20px;
+            background: #101a2c;
+        }
+
+        .cta {
+            text-align: center;
+            padding: 50px 20px;
+            background: #101a2c;
+            border: 1px solid #263449;
+            border-radius: 15px;
+        }
+
+        .cta p {
+            color: #94a3b8;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            border-top: 1px solid #243044;
+            padding: 30px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero {
+                padding: 65px 20px;
+            }
+
+            .architecture {
+                flex-direction: column;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/welcome" class="logo">TimeMachine</a>
+
+        <a href="https://github.com/anshaggarwal419/TimeMachine"
+           target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+        </a>
+    </nav>
+
+    <header class="hero">
+
+        <span class="tag">
+            API DEBUGGING & FAULT INJECTION PLATFORM
+        </span>
+
+        <h1>Record. Replay. <span>Debug.</span></h1>
+
+        <p>
+            Capture HTTP traffic, reproduce API failures,
+            compare historical responses and simulate
+            backend faults through an interactive
+            debugging platform.
+        </p>
+
+        <div class="buttons">
+
+            <a href="/dashboard/" class="btn primary">
+                Launch Dashboard →
+            </a>
+
+            <a href="https://github.com/anshaggarwal419/TimeMachine"
+               class="btn secondary"
+               target="_blank" rel="noopener noreferrer">
+                View Source Code ↗
+            </a>
+
+        </div>
+
+        <div class="note">
+            Interactive dashboard requires demo credentials.
+            Public source code and documentation are available.
+        </div>
+
+    </header>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2>18</h2>
+            <p>Automated Tests Passed</p>
+        </div>
+
+        <div class="stat">
+            <h2>5</h2>
+            <p>Fault Injection Modes</p>
+        </div>
+
+        <div class="stat">
+            <h2>3</h2>
+            <p>Latency Percentiles</p>
+        </div>
+
+        <div class="stat">
+            <h2>20</h2>
+            <p>Requests per Replay Session</p>
+        </div>
+
+    </div>
+
+    <section>
+
+        <h2 class="section-title">Platform Features</h2>
+
+        <p class="section-description">
+            Developer tools for reproducible API debugging
+            and controlled failure testing.
+        </p>
+
+        <div class="features">
+
+            <div class="feature">
+                <span class="number">01</span>
+                <h3>API Traffic Recording</h3>
+                <p>
+                    An asynchronous reverse proxy captures
+                    HTTP requests, responses, status codes
+                    and execution latency.
+                </p>
+            </div>
+
+            <div class="feature">
+                <span class="number">02</span>
+                <h3>Historical Request Replay</h3>
+                <p>
+                    Re-execute recorded HTTP requests against
+                    the current backend to reproduce and
+                    investigate failures.
+                </p>
+            </div>
+
+            <div class="feature">
+                <span class="number">03</span>
+                <h3>Recursive JSON Diffing</h3>
+                <p>
+                    Identify added, removed and modified
+                    fields by comparing original and
+                    replayed JSON responses.
+                </p>
+            </div>
+
+            <div class="feature">
+                <span class="number">04</span>
+                <h3>Fault Injection</h3>
+                <p>
+                    Simulate HTTP 500 and 503 errors,
+                    artificial delays, timeouts and
+                    custom API responses.
+                </p>
+            </div>
+
+            <div class="feature">
+                <span class="number">05</span>
+                <h3>Performance Analytics</h3>
+                <p>
+                    Monitor API success rates, response
+                    latency and P50, P95 and P99
+                    performance metrics.
+                </p>
+            </div>
+
+            <div class="feature">
+                <span class="number">06</span>
+                <h3>Session Replay</h3>
+                <p>
+                    Replay sequences of recorded API calls,
+                    detect failures and export detailed
+                    debugging reports.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2 class="section-title">System Architecture</h2>
+
+        <p class="section-description">
+            Reverse proxy-based request interception.
+        </p>
+
+        <div class="architecture">
+
+            <div class="node">Client / Browser</div>
+            <div class="arrow">→</div>
+
+            <div class="node">TimeMachine Proxy</div>
+            <div class="arrow">→</div>
+
+            <div class="node">Fault Engine</div>
+            <div class="arrow">→</div>
+
+            <div class="node">Target API</div>
+
+        </div>
+
+        <p class="database">
+            TimeMachine Proxy ↔ SQLite Database
+            <br>
+            Request history, response data and replay reports
+        </p>
+
+    </section>
+
+    <section>
+
+        <h2 class="section-title">Technology Stack</h2>
+
+        <p class="section-description">
+            Built using lightweight, open-source technologies.
+        </p>
+
+        <div class="tech-stack">
+
+            <span>Python</span>
+            <span>FastAPI</span>
+            <span>SQLite</span>
+            <span>HTTPX</span>
+            <span>JavaScript</span>
+            <span>HTML & CSS</span>
+            <span>Pytest</span>
+            <span>Render</span>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <div class="cta">
+
+            <h2>Explore TimeMachine</h2>
+
+            <p>
+                View the implementation, documentation,
+                architecture and project screenshots.
+            </p>
+
+            <div class="buttons">
+
+                <a href="/dashboard/" class="btn primary">
+                    Launch Dashboard
+                </a>
+
+                <a href="https://github.com/anshaggarwal419/TimeMachine/tree/main/screenshots"
+                   class="btn secondary"
+                   target="_blank" rel="noopener noreferrer">
+                    View Screenshots
+                </a>
+
+            </div>
+
+            <p class="note">
+                Educational demonstration using a simulated
+                e-commerce API and temporary cloud storage.
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+        TimeMachine | Developed by Ansh Aggarwal
+        <br>
+        API Time-Travel Debugger & Fault Injection Platform
+    </footer>
+
+</body>
+</html>

@@ -12,17 +12,24 @@ from urllib.request import urlopen
 from urllib.parse import urlsplit
 
 import uvicorn
-
 from fastapi import Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 from backend.main import app
 from backend import database
 
 
-# ========================================
-# DEPLOYMENT CONFIGURATION
-# ========================================
+BASE_DIR = Path(__file__).resolve().parent
+
+
+# Public landing page
+@app.get("/welcome", include_in_schema=False)
+async def landing_page():
+    return FileResponse(
+        BASE_DIR / "frontend" / "landing.html",
+        media_type="text/html"
+    )
+
 
 def main():
 
@@ -39,19 +46,15 @@ def main():
         f"{username}:{password}".encode("utf-8")
     )
 
-
-    # ====================================
-    # PASSWORD PROTECTION
-    # ====================================
-
+    # Protect dashboard and backend APIs
     @app.middleware("http")
     async def protect_demo(request: Request, call_next):
 
-        # Allow the hosting platform's health check
+        public_paths = {"/", "/welcome"}
 
         if (
-            request.url.path == "/" and
             request.method == "GET"
+            and request.url.path in public_paths
         ):
             return await call_next(request)
 
@@ -62,15 +65,14 @@ def main():
         scheme, _, credentials = authorization.partition(" ")
 
         authenticated = (
-            scheme.lower() == "basic" and
-            secrets.compare_digest(
+            scheme.lower() == "basic"
+            and secrets.compare_digest(
                 credentials.encode("utf-8"),
                 expected_credentials
             )
         )
 
         if not authenticated:
-
             return JSONResponse(
                 status_code=401,
                 content={
@@ -83,8 +85,7 @@ def main():
                 }
             )
 
-        # Reject cross-origin write requests
-
+        # Prevent cross-origin modification requests
         if request.method not in ("GET", "HEAD", "OPTIONS"):
 
             origin = request.headers.get("origin")
@@ -93,12 +94,11 @@ def main():
                 request.headers.get("sec-fetch-site")
                 == "cross-site"
                 or (
-                    origin and
-                    urlsplit(origin).netloc.lower()
+                    origin
+                    and urlsplit(origin).netloc.lower()
                     != request.headers.get("host", "").lower()
                 )
             ):
-
                 return JSONResponse(
                     status_code=403,
                     content={
@@ -111,43 +111,30 @@ def main():
 
         return await call_next(request)
 
-
-    # ====================================
-    # START DEMO BACKEND
-    # ====================================
-
+    # Start the private demo backend
     demo_process = subprocess.Popen([
-
         sys.executable,
-
         "-m",
-
         "uvicorn",
-
         "demo_app.main:app",
-
-        "--host", "127.0.0.1",
-
-        "--port", "8001"
-
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8001"
     ])
 
     try:
-
-        # Check whether demo backend is ready
 
         ready = False
 
         for _ in range(50):
 
             if demo_process.poll() is not None:
-
                 raise RuntimeError(
                     "Demo backend stopped unexpectedly"
                 )
 
             try:
-
                 with urlopen(
                     "http://127.0.0.1:8001/",
                     timeout=0.5
@@ -158,36 +145,23 @@ def main():
                         break
 
             except OSError:
-
                 time.sleep(0.2)
 
         if not ready:
-
             raise RuntimeError(
                 "Demo backend failed to start"
             )
 
         print("Demo backend started successfully")
 
-
-        # ====================================
-        # ISOLATED DEMO DATABASE
-        # ====================================
-
+        # Use a temporary database for hosted demonstrations
         with tempfile.TemporaryDirectory() as folder:
 
             database.DB_PATH = (
                 Path(folder) / "timemachine.db"
             )
 
-
-            # ====================================
-            # START TIMEMACHINE GATEWAY
-            # ====================================
-
-            port = int(
-                os.environ.get("PORT", "8000")
-            )
+            port = int(os.environ.get("PORT", "8000"))
 
             host = (
                 "0.0.0.0"
@@ -203,22 +177,17 @@ def main():
 
     finally:
 
-        # Stop demo backend when gateway closes
-
         if demo_process.poll() is None:
 
             demo_process.terminate()
 
             try:
-
                 demo_process.wait(timeout=5)
 
             except subprocess.TimeoutExpired:
-
                 demo_process.kill()
                 demo_process.wait()
 
 
 if __name__ == "__main__":
-
     main()
