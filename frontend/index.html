@@ -1,0 +1,797 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TimeMachine | API Debugger</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+
+</head>
+
+<body>
+
+    <!-- ================================== -->
+    <!-- SIDEBAR -->
+    <!-- ================================== -->
+
+    <aside class="sidebar">
+
+        <h1 class="logo">⏱ TimeMachine</h1>
+
+        <p class="subtitle">
+            API Time-Travel Debugger
+        </p>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav>
+
+            <a href="#overview">
+                ◈ Overview
+            </a>
+
+            <a href="#performance">
+                ◈ Performance Analytics
+            </a>
+
+            <a href="#history">
+                ▤ API History
+            </a>
+
+            <a href="#inspector">
+                ▷ Replay Inspector
+            </a>
+
+            <a href="#replayHistory">
+                ↻ Replay History
+            </a>
+
+        </nav>
+
+        <p class="nav-heading">DEVELOPMENT</p>
+
+        <nav>
+
+            <a href="#faultLab">
+                ⚡ Fault Injection Lab
+            </a>
+
+            <a href="#sessionLab">
+                ↻ Session Replay
+            </a>
+
+        </nav>
+
+        <div class="system-status"
+             id="connection">
+
+            Connecting to gateway...
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================== -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <header>
+
+            <div>
+
+                <h1>API Overview</h1>
+
+                <p class="subtitle">
+                    Record. Replay. Debug.
+                </p>
+
+            </div>
+
+            <div>
+
+                <button id="refreshBtn">
+                    ↻ Refresh
+                </button>
+
+                <button id="liveToggleBtn">
+                    Live Updates: ON
+                </button>
+
+                <p id="liveStatus"
+                   class="subtitle">
+
+                    Automatic refresh every 5 seconds
+
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================== -->
+        <!-- DASHBOARD STATISTICS -->
+        <!-- ================================== -->
+
+        <section id="overview" class="stats">
+
+            <div class="stat-card">
+
+                <p>Recorded Requests</p>
+
+                <h2 id="totalRequests">0</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Success Rate</p>
+
+                <h2 id="successRate" class="green">
+                    0%
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Average Latency</p>
+
+                <h2 id="avgLatency" class="blue">
+                    0 ms
+                </h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <p>Failed / Non-2xx</p>
+
+                <h2 id="failedRequests" class="red">
+                    0
+                </h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- PERFORMANCE ANALYTICS -->
+        <!-- ================================== -->
+
+        <section class="panel" id="performance">
+
+            <h2>Performance Analytics</h2>
+
+            <p class="subtitle">
+                Latency percentiles for the latest 100 requests
+            </p>
+
+            <div class="stats">
+
+                <div class="stat-card">
+
+                    <p>P50 Latency</p>
+
+                    <h2 id="p50Latency" class="green">
+                        --
+                    </h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>P95 Latency</p>
+
+                    <h2 id="p95Latency" class="blue">
+                        --
+                    </h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>P99 Latency</p>
+
+                    <h2 id="p99Latency" class="red">
+                        --
+                    </h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Maximum Latency</p>
+
+                    <h2 id="maxLatency">--</h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- LATENCY CHART -->
+        <!-- ================================== -->
+
+        <section class="panel">
+
+            <h2>API Latency Trend</h2>
+
+            <p class="subtitle" id="chartScale">
+                Latest 20 recorded requests
+            </p>
+
+            <div id="latencyChart"
+                 class="chart">
+            </div>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- GENERATE DEMO TRAFFIC -->
+        <!-- ================================== -->
+
+        <section class="panel">
+
+            <h2>Generate Demo Traffic</h2>
+
+            <p class="subtitle">
+                Send test requests through TimeMachine.
+            </p>
+
+            <div class="toolbar">
+
+                <button data-demo="products">
+                    GET Products
+                </button>
+
+                <button data-demo="orders">
+                    POST Order
+                </button>
+
+                <button data-demo="payment">
+                    POST Payment
+                </button>
+
+                <button data-demo="invalid"
+                        class="danger-btn">
+
+                    Generate 404
+
+                </button>
+
+            </div>
+
+            <p id="trafficMessage"></p>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- API REQUEST HISTORY -->
+        <!-- ================================== -->
+
+        <section class="panel" id="history">
+
+            <h2>API Request History</h2>
+
+            <p class="subtitle">
+                Latest 100 recorded requests
+            </p>
+
+            <div class="toolbar">
+
+                <input type="text"
+                       id="searchInput"
+                       placeholder="Search endpoint or request ID">
+
+                <select id="methodFilter">
+
+                    <option value="all">
+                        All Methods
+                    </option>
+
+                    <option value="GET">GET</option>
+
+                    <option value="POST">POST</option>
+
+                    <option value="PUT">PUT</option>
+
+                    <option value="DELETE">DELETE</option>
+
+                    <option value="PATCH">PATCH</option>
+
+                </select>
+
+                <select id="statusFilter">
+
+                    <option value="all">
+                        All Statuses
+                    </option>
+
+                    <option value="success">
+                        Successful
+                    </option>
+
+                    <option value="failed">
+                        Non-2xx
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Method</th>
+
+                            <th>Endpoint</th>
+
+                            <th>Status</th>
+
+                            <th>Latency</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="historyBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- REQUEST AND REPLAY INSPECTOR -->
+        <!-- ================================== -->
+
+        <section class="panel" id="inspector">
+
+            <h2>Request &amp; Replay Inspector</h2>
+
+            <p id="selectedRequest"
+               class="subtitle">
+
+                Select a request from the history table.
+
+            </p>
+
+            <h3>Request Body</h3>
+
+            <pre id="requestBody">No request selected</pre>
+
+            <div class="comparison-grid">
+
+                <div>
+
+                    <h3>Original Response</h3>
+
+                    <p id="originalStatus"></p>
+
+                    <pre id="originalResponse">--</pre>
+
+                </div>
+
+                <div>
+
+                    <h3>Replayed Response</h3>
+
+                    <p id="replayedStatus"></p>
+
+                    <pre id="replayedResponse">--</pre>
+
+                </div>
+
+            </div>
+
+            <button id="replayBtn" disabled>
+
+                ▶ Replay Selected Request
+
+            </button>
+
+            <div id="comparisonResult"></div>
+
+            <h3 class="details-heading">
+
+                Detailed Response Differences
+
+            </h3>
+
+            <pre id="bodyDiff">No replay performed yet.</pre>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- PERSISTENT REPLAY HISTORY -->
+        <!-- ================================== -->
+
+        <section class="panel" id="replayHistory">
+
+            <h2>↻ Persistent Replay History</h2>
+
+            <p class="subtitle">
+                Inspect previously executed replay reports.
+            </p>
+
+            <div class="toolbar">
+
+                <select id="savedReplaySelect">
+
+                    <option value="">
+                        Select a saved replay
+                    </option>
+
+                </select>
+
+                <button id="refreshReplaysBtn">
+
+                    Refresh Replay History
+
+                </button>
+
+            </div>
+
+            <pre id="savedReplayReport">No replay selected.</pre>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- FAULT INJECTION LAB -->
+        <!-- ================================== -->
+
+        <section class="panel" id="faultLab">
+
+            <h2>⚡ Fault Injection Lab</h2>
+
+            <p class="subtitle">
+
+                Simulate controlled failures in your APIs.
+
+            </p>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="faultPath">
+                        Target Endpoint
+                    </label>
+
+                    <select id="faultPath">
+
+                        <option value="/products">
+                            GET /products
+                        </option>
+
+                        <option value="/orders">
+                            POST /orders
+                        </option>
+
+                        <option value="/payment">
+                            POST /payment
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="faultMode">
+                        Fault Mode
+                    </label>
+
+                    <select id="faultMode">
+
+                        <option value="error_500">
+                            500 - Internal Server Error
+                        </option>
+
+                        <option value="error_503">
+                            503 - Service Unavailable
+                        </option>
+
+                        <option value="delay">
+                            Artificial Delay
+                        </option>
+
+                        <option value="timeout">
+                            504 - Gateway Timeout
+                        </option>
+
+                        <option value="override">
+                            Custom Response
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group"
+                     id="delayGroup"
+                     hidden>
+
+                    <label for="faultDelay">
+                        Delay (milliseconds)
+                    </label>
+
+                    <input type="number"
+                           id="faultDelay"
+                           value="2000"
+                           min="100"
+                           max="5000">
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group"
+                 id="overrideGroup"
+                 hidden>
+
+                <label for="overrideBody">
+                    Custom JSON Response
+                </label>
+
+                <textarea id="overrideBody" rows="5">{
+    "message": "Injected response"
+}</textarea>
+
+            </div>
+
+
+            <div class="toolbar">
+
+                <button id="activateFaultBtn">
+
+                    ⚡ Activate Fault
+
+                </button>
+
+                <button id="clearFaultBtn"
+                        class="danger-btn">
+
+                    Clear All Faults
+
+                </button>
+
+                <button id="refreshFaultBtn">
+
+                    Refresh Rules
+
+                </button>
+
+            </div>
+
+            <p id="faultMessage"
+               class="subtitle">
+            </p>
+
+            <h3>Active Fault Rules</h3>
+
+            <pre id="activeFaults">No active faults</pre>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- SESSION REPLAY LAB -->
+        <!-- ================================== -->
+
+        <section class="panel" id="sessionLab">
+
+            <h2>↻ Session Replay Lab</h2>
+
+            <p class="subtitle">
+
+                Replay multiple historical requests in sequence.
+
+            </p>
+
+            <div class="form-group">
+
+                <label for="sessionIds">
+
+                    Historical Request IDs
+
+                </label>
+
+                <input type="text"
+                       id="sessionIds"
+                       placeholder="Example: 1, 3, 12">
+
+                <p class="subtitle">
+
+                    Enter up to 20 request IDs separated by commas.
+                    Requests execute in the entered order.
+
+                </p>
+
+            </div>
+
+
+            <div class="checkbox-group">
+
+                <input type="checkbox"
+                       id="stopOnError">
+
+                <label for="stopOnError">
+
+                    Stop execution on first failure
+
+                </label>
+
+            </div>
+
+
+            <div class="toolbar">
+
+                <button id="sessionReplayBtn">
+
+                    ▶ Replay Session
+
+                </button>
+
+                <button id="exportSessionBtn"
+                        disabled>
+
+                    ↓ Download Report
+
+                </button>
+
+            </div>
+
+
+            <p id="sessionMessage"
+               class="subtitle">
+            </p>
+
+
+            <div class="session-stats">
+
+                <div class="stat-card">
+
+                    <p>Executed</p>
+
+                    <h2 id="sessionExecuted">--</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Successful</p>
+
+                    <h2 id="sessionSuccess"
+                        class="green">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Failed</p>
+
+                    <h2 id="sessionFailed"
+                        class="red">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Skipped</p>
+
+                    <h2 id="sessionSkipped">--</h2>
+
+                </div>
+
+            </div>
+
+
+            <p id="sessionTime"
+               class="blue">
+            </p>
+
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Endpoint</th>
+
+                            <th>Original Status</th>
+
+                            <th>Replay Status</th>
+
+                            <th>Latency</th>
+
+                            <th>Result</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="sessionResults"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <h3 class="details-heading">
+
+                Detailed Session Report
+
+            </h3>
+
+            <pre id="sessionReport">No session executed yet.</pre>
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- FOOTER -->
+        <!-- ================================== -->
+
+        <footer>
+
+            TimeMachine • API Debugging &amp; Fault Injection Platform
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
